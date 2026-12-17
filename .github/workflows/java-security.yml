@@ -1,0 +1,49 @@
+name: Reusable Java security
+
+run-name: Security - ${{ github.ref_name }} - ${{ github.actor }}
+
+env:
+  JAVA_VERSION: '21'
+  JAVA_DISTRIBUTION: 'temurin'
+
+on:
+  workflow_call:
+    secrets:
+      NVD_API_KEY:
+        required: false
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  scan:
+    name: Scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: ${{ env.JAVA_DISTRIBUTION }}
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+          server-id: github
+          server-username: GITHUB_ACTOR
+          server-password: GITHUB_TOKEN
+
+      - run: mvn -B -ntp -Psecurity clean verify
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: dependency-security
+          path: '**/target/dependency-check-report.*'
+          if-no-files-found: ignore

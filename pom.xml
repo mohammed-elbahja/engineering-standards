@@ -1,0 +1,14 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.pprdsystems</groupId>
+  <artifactId>engineering-standards</artifactId>
+  <version>1.0.0-SNAPSHOT</version>
+
+  <packaging>pom</packaging>
+
+  <modules>
+    <module>pprds-quality-standards</module>
+    <module>pprds-maven-parent</module>
+  </modules>
+</project>
